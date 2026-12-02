@@ -183,10 +183,11 @@ mark{background:#FFE58F;color:inherit;border-radius:3px;padding:0 1px}
 <script src="a2hs.js"></script>
 <script src="data.js"></script>
 <script src="credits.js"></script>
+<script src="legis.js"></script>
 <script>
 (function(){
 'use strict';
-var D = window.SEC_DATA, CR = window.SEC_CREDITS || {}, SRC = window.SEC_SOURCES || [];
+var D = window.SEC_DATA, LG = window.SEC_LEG || null, CR = window.SEC_CREDITS || {}, SRC = window.SEC_SOURCES || [];
 var LS = 'tcsec_v1', LSP = 'tcsec_ph_';
 var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
@@ -196,6 +197,7 @@ var TABS = [
   ['chair','董事長','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>'],
   ['people','人物','<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.6 14.1c2.9-.2 5 1.9 5 5.4"/>'],
   ['roles','經歷','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/>'],
+  ['leg','立委','<path d="M3 21h18M5 18V10M9.7 18V10M14.3 18V10M19 18V10M2.5 9 12 3.5 21.5 9z"/>'],
   ['arts','藝文','<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],
   ['books','著作','<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>'],
   ['places','足跡','<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>']
@@ -343,6 +345,29 @@ function vArts(){
     '<div style="height:4px"></div>' + (function(){ var ps = PEOPLE.filter(function(p){ return p.c === 'art'; });
       return sec('a_ppl', '藝文界人物', ps.length, function(){ return ps.map(row).join(''); }, CAT.art && CAT.art.color); })();
 }
+/* ── 立委時期 ── */
+function legKey(k){ return '<div class="item"><span class="p">' + mark(k.w) + '・' + mark(k.s) + '</span><b>' + mark(k.t) + '</b><span class="d">' + mark(k.d) + '</span></div>'; }
+function legMo(m){ return '<div class="item"><span class="p">' + mark(m.w) + '</span><b>' + mark(m.t) + '</b><span class="d">' + mark(m.d) + '</span></div>'; }
+function legBill(b){ return '<div class="item"><span class="p">' + mark(b[0]) + ' 提案・' + mark(b[2]) + '</span><b>' + mark(b[1]) + '</b></div>'; }
+function legSp(x){ return '<div class="item"><span class="p">' + mark(x[0]) + '・' + mark(x[4]) + '</span><b>' + mark(x[1]) + '</b>' + (x[2] ? '<span class="r">' + mark('對象：' + x[2]) + '</span>' : '') +
+  (x[3].length ? '<span class="d">' + x[3].map(function(t){ return '・' + mark(t); }).join('<br>') + '</span>' : '') + '</div>'; }
+function legWq(w){ return '<div class="item"><span class="p">' + mark(w[0]) + '・書面質詢</span><span class="d">' + mark(w[1]) + '</span></div>'; }
+function vLeg(){
+  if (!LG) return '<div class="empty">沒有資料</div>';
+  var S = LG.stats, yrs = {};
+  LG.speeches.forEach(function(x){ var y = x[0].slice(0, 4); (yrs[y] = yrs[y] || []).push(x); });
+  var law = LG.bills.filter(function(b){ return b[3]; }), other = LG.bills.filter(function(b){ return !b[3]; });
+  return '<div class="card"><dl class="kv">' + LG.overview.map(function(o){ return '<dt>' + esc(o[0]) + '</dt><dd>' + esc(o[1]) + '</dd>'; }).join('') + '</dl></div>' +
+    '<div class="card vals" style="grid-template-columns:1fr 1fr">' +
+      [[S.main + ' 件', '自己領銜提案'], [S.passed + ' 件', '已三讀（含併案）'], [S.sessions + ' 場', '委員會・院會發言'], [S.written + ' 件', '書面質詢']].map(function(v){ return '<div><b>' + v[0] + '</b><small>' + v[1] + '</small></div>'; }).join('') + '</div>' +
+    sec('lg_key', '代表法案與主張', LG.key.length, function(){ return LG.key.map(legKey).join(''); }) +
+    sec('lg_mo', '名場面', LG.moments.length, function(){ return LG.moments.map(legMo).join(''); }) +
+    sec('lg_law', '三讀通過的提案', law.length, function(){ return law.map(legBill).join(''); }) +
+    sec('lg_bill', '其他提案', other.length, function(){ return other.map(legBill).join(''); }) +
+    Object.keys(yrs).sort().reverse().map(function(y){ return sec('lg_sp' + y, y + ' 年發言紀錄', yrs[y].length, function(){ return yrs[y].slice().reverse().map(legSp).join(''); }); }).join('') +
+    sec('lg_wq', '書面質詢', LG.written.length, function(){ return LG.written.slice().reverse().map(legWq).join(''); }) +
+    '<div class="foot">列名提案 ' + S.listed + ' 件、連署 ' + S.cosign.toLocaleString() + ' 件</div>';
+}
 function vBooks(){
   return '<div class="list">' + D.books.map(bookItem).join('') + '</div><div style="height:10px"></div>' +
     sec('quotes', '董事長說過的話', D.quotes.length, function(){ return D.quotes.map(quoteItem).join(''); }) +
@@ -371,6 +396,14 @@ function vSearch(){
   var ae = D.arts.events.filter(function(e){ return hit(e.join(' ') + ' 藝文 ' + aliasOf([e[4]]), ts); });
   var ao = D.arts.roles.concat(D.arts.books, D.arts.hospital, D.arts.personal).filter(function(a){ return hit(a.join(' ') + ' 藝文', ts); });
   if (ae.length || ao.length) { n += ae.length + ao.length; out += '<div class="grp">藝文 ' + (ae.length + ao.length) + '</div><div class="list">' + ae.map(artEvent).join('') + ao.map(pairItem).join('') + '</div>'; }
+  if (LG) {
+    var lk = LG.key.filter(function(k){ return hit([k.t, k.s, k.w, k.d, '立委'].join(' '), ts); }).map(legKey)
+      .concat(LG.moments.filter(function(m){ return hit([m.w, m.t, m.d, '立委'].join(' '), ts); }).map(legMo))
+      .concat(LG.bills.filter(function(b){ return hit(b.join(' ') + ' 提案 法案', ts); }).map(legBill))
+      .concat(LG.speeches.filter(function(x){ return hit([x[0], x[1], x[2], x[3].join(' '), x[4], '質詢 發言'].join(' '), ts); }).slice().reverse().map(legSp))
+      .concat(LG.written.filter(function(w){ return hit(w.join(' ') + ' 書面質詢', ts); }).map(legWq));
+    if (lk.length) { n += lk.length; out += '<div class="grp">立委時期 ' + lk.length + '</div><div class="list">' + lk.slice(0, 80).join('') + '</div>'; }
+  }
   var tl = D.chair.timeline.filter(function(t){ return hit(t.join(' '), ts); });
   if (tl.length) { n += tl.length; out += '<div class="grp">大事年表 ' + tl.length + '</div><div class="list">' + tlList(tl) + '</div>'; }
   var bk = D.chair.basics.filter(function(b){ return hit(b.join(' '), ts); });
@@ -383,7 +416,7 @@ function render(keepScroll){
   $('#tabs').innerHTML = TABS.map(function(t){
     return '<button type="button" data-tab="' + t[0] + '" class="' + (st.tab === t[0] && !st.q.trim() ? 'on' : '') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + t[2] + '</svg>' + t[1] + '</button>';
   }).join('');
-  $('#view').innerHTML = st.q.trim() ? vSearch() : ({chair:vChair, people:vPeople, roles:vRoles, arts:vArts, books:vBooks, places:vPlaces})[st.tab]();
+  $('#view').innerHTML = st.q.trim() ? vSearch() : ({chair:vChair, people:vPeople, roles:vRoles, arts:vArts, leg:vLeg, books:vBooks, places:vPlaces})[st.tab]();
   $('#fab').classList.toggle('on', st.tab === 'people' && !st.q.trim());
   $('#qx').classList.toggle('on', !!st.q);
   if (keepScroll) window.scrollTo(0, y);
