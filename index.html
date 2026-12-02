@@ -448,7 +448,7 @@ function tagPage(tag){
 function sourcesPage(){
   return {title:'資料與照片來源', body:
     '<div class="h4">資料來源</div><div class="list">' + SRC.map(function(s){ return '<div class="item"><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></div>'; }).join('') + '</div>' +
-    '<div class="h4">照片來源（Wikimedia Commons）</div><div class="list">' + Object.keys(CR).map(function(k){ var c = CR[k];
+    '<div class="h4">照片來源</div><div class="list">' + Object.keys(CR).map(function(k){ var c = CR[k];
       return '<div class="item"><b>' + esc(PLN[c[0]] || c[0]) + '</b>' +
         '<span class="p">' + esc(c[2] || '') + '・' + esc(c[3] || '') + '</span><span class="p"><a href="' + esc(c[4] || '#') + '" target="_blank" rel="noopener">' + esc(c[1]) + '</a></span></div>'; }).join('') + '</div>' +
     '<div class="foot">秘書自己新增或修改的人物、照片、備註只存在這支手機。</div>'};
