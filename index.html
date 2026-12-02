@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* iPhone 防放大（全 App 統一，主任 2026-10-17）：iPhone／iPad 點輸入框不自動放大，兩指放大照常；Android 不加 maximum-scale（會連兩指放大都鎖掉） */
+(function(){var m=document.querySelector('meta[name=viewport]');if(m&&(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&m.content.indexOf('maximum-scale')<0)m.content+=',maximum-scale=1';})();</script>
+<style>html,body,*{touch-action:manipulation}/* 連點兩下不放大，兩指放大照常 */</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="秘書手冊">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1F3B64">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>董事長秘書手冊</title>
+<style>
+:root{--navy:#1F3B64;--teal:#15616D;--teal-l:#E4F1F3;--bg:#F3F5F8;--card:#fff;--ink:#1B2430;--mu:#667085;--line:#E3E7ED;--or:#D9822B;--red:#C0392B}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--teal)}
+#top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
+#top h1{margin:0 auto 8px;max-width:760px;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:.5px}
+.sbox{position:relative;max-width:760px;margin:0 auto}
+#q{width:100%;height:42px;border:0;border-radius:12px;padding:0 40px 0 38px;font-size:16px;background:#fff;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+#q::-webkit-search-cancel-button{display:none}
+.sbox svg{position:absolute;left:11px;top:11px;width:20px;height:20px;color:#98A2B3}
+#qx{position:absolute;right:4px;top:4px;width:34px;height:34px;border:0;border-radius:50%;background:#E9EDF2;color:#475467;font-size:16px;display:none}
+#qx.on{display:block}
+main{max-width:760px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex:1;max-width:150px;border:0;background:none;padding:7px 0 6px;font-size:12.5px;line-height:1.2;color:#7B8494;display:flex;flex-direction:column;align-items:center;gap:3px}
+#tabs svg{width:24px;height:24px}
+#tabs button.on{color:var(--teal);font-weight:700}
+#fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:25;width:56px;height:56px;border:0;border-radius:50%;background:var(--teal);color:#fff;font-size:32px;line-height:56px;box-shadow:0 6px 16px rgba(21,97,109,.35);display:none}
+#fab.on{display:block}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.hero{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#1F3B64,#15616D);color:#fff;border-radius:16px;padding:16px;margin-bottom:10px}
+.hero img{width:96px;height:118px;object-fit:cover;object-position:50% 15%;border-radius:12px;flex:none;border:2px solid rgba(255,255,255,.6);background:#fff}
+.hero b{display:block;font-size:26px;line-height:1.25;letter-spacing:2px}
+.hero span{display:block;font-size:15px;opacity:.92;margin-top:2px}
+.hero ul{margin:8px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.5}
+.hero li:before{content:"・";opacity:.8}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15.5px}
+.kv dt{color:var(--mu);white-space:nowrap}
+.kv dd{margin:0}
+.vals{display:grid;gap:8px}
+.vals div{background:var(--teal-l);border-radius:12px;padding:10px 12px}
+.vals b{display:block;font-size:19px;color:var(--teal);letter-spacing:1px}
+.vals small{color:var(--mu);font-size:13.5px}
+.sec{background:#fff;border-radius:14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(16,24,40,.06);overflow:hidden}
+.sec-h{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#fff;padding:14px;text-align:left;font-size:17px;font-weight:700}
+.sec-h span{flex:1}
+.sec-h em{font-style:normal;font-weight:600;font-size:14px;color:var(--mu);background:#F0F2F5;border-radius:999px;padding:1px 9px}
+.sec-h .chev{color:#98A2B3;font-size:22px;line-height:1;transition:transform .15s}
+.sec.open>.sec-h .chev{transform:rotate(90deg)}
+.sec-b{border-top:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0 -12px;padding-left:12px;padding-right:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:15px;line-height:1.2;white-space:nowrap}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.list{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.sec-b .list{box-shadow:none;border-radius:0}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid var(--line);padding:10px 12px;min-height:72px}
+.list>.row:first-child,.sec-b>.row:first-child{border-top:0}
+.row:active{background:#F5F7FA}
+.av{width:52px;height:52px;border-radius:50%;flex:none;overflow:hidden;background:var(--c,#7A7F87);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;letter-spacing:.5px}
+.av img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.rt{flex:1;min-width:0;display:block}
+.rt b{font-size:17px;font-weight:700}
+.rt small,.rt em{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt small{font-size:14.5px;color:#344054}
+.rt em{font-style:normal;font-size:13px;color:var(--mu)}
+.ra{flex:none;font-size:12px;color:#98A2B3;align-self:flex-start;margin-top:4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.tag.dead{background:#EAECF0;color:#475467}
+.tag.fav{background:#FFF4E5;color:var(--or)}
+.tag.ed{background:var(--teal-l);color:var(--teal)}
+.item{padding:12px 14px;border-top:1px solid var(--line)}
+.sec-b>.item:first-child,.list>.item:first-child{border-top:0}
+.item b{font-size:16.5px}
+.item .r{display:block;font-size:15.5px;color:#344054}
+.item .p{display:block;font-size:13px;color:var(--mu)}
+.item .d{display:block;font-size:14.5px;color:#475467;margin-top:3px}
+.linkbtn{display:inline-block;margin-top:6px;border:1px solid #B9D7DC;background:var(--teal-l);color:var(--teal);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.tl{list-style:none;margin:0;padding:4px 14px 10px}
+.tl li{display:flex;gap:12px;padding:8px 0;border-top:1px dashed var(--line);font-size:15px}
+.tl li:first-child{border-top:0}
+.tl b{flex:none;min-width:86px;color:var(--teal);font-size:14px}
+.book{display:flex;gap:14px;padding:14px;border-top:1px solid var(--line)}
+.book:first-child{border-top:0}
+.cover{flex:none;width:78px;height:110px;border-radius:4px 8px 8px 4px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.18);text-align:center}
+.cover b{font-size:15px;line-height:1.3}
+.cover small{font-size:10px;opacity:.85;margin-top:6px}
+.binfo{flex:1;min-width:0}
+.binfo h3{margin:0;font-size:18px;line-height:1.35}
+.binfo .s{font-size:14px;color:var(--mu)}
+.binfo .m{font-size:13.5px;color:#344054;margin:4px 0}
+.binfo p{margin:6px 0 0;font-size:15px;color:#344054}
+.binfo ol{margin:6px 0 0;padding-left:22px;font-size:14px;color:#475467}
+.small-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:14px;margin-top:8px}
+.quote{padding:12px 14px;border-top:1px solid var(--line)}
+.sec-b>.quote:first-child{border-top:0}
+.quote q{display:block;font-size:17px;font-weight:600;color:var(--navy);quotes:"「" "」"}
+.quote small{display:block;font-size:13px;color:var(--mu);margin-top:2px}
+.vtag{font-size:11.5px;color:var(--or);border:1px solid #F3CFA4;border-radius:5px;padding:0 4px;margin-left:4px}
+.place{border-top:1px solid var(--line)}
+.sec-b>.place:first-child{border-top:0}
+.place img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:#E9EDF2}
+.place .pi{padding:10px 14px 12px}
+.place .pn{font-size:17px;font-weight:700}
+.place .pl{font-size:13.5px;color:var(--mu)}
+.place .pd{font-size:15px;color:#344054;margin-top:3px}
+.btn{display:block;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--navy);color:#fff;font-size:17px;font-weight:700;margin:6px 0 10px}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.red{background:#fff;color:var(--red);border:1px solid #F1C4BE}
+.foot{text-align:center;font-size:13px;color:var(--mu);padding:8px 0 4px}
+.foot button{border:0;background:none;color:var(--teal);text-decoration:underline;font-size:13px;padding:0}
+.empty{text-align:center;color:var(--mu);padding:28px 10px;font-size:15px}
+.grp{font-size:14px;font-weight:700;color:var(--mu);margin:14px 4px 6px}
+mark{background:#FFE58F;color:inherit;border-radius:3px;padding:0 1px}
+/* 全螢幕頁（人物、編輯、清單） */
+#sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;animation:up .18s ease-out}
+#sheet[hidden]{display:none}
+@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+.sh-h{background:#fff;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 6px) 6px 6px;border-bottom:1px solid var(--line)}
+.sh-h h2{flex:1;margin:0;font-size:17px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-h button{min-width:64px;height:40px;border:0;background:none;font-size:16px;color:var(--teal);font-weight:600;border-radius:10px}
+.sh-h button.x{font-size:24px;color:#475467;font-weight:400}
+.sh-b{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 12px calc(30px + env(safe-area-inset-bottom))}
+.sh-b>*{max-width:760px;margin-left:auto;margin-right:auto}
+.pp{text-align:center;padding:6px 0 4px}
+.pp .big{width:150px;height:150px;margin:0 auto 10px;font-size:40px;border:3px solid #fff;box-shadow:0 2px 10px rgba(16,24,40,.15)}
+.pp h3{margin:0;font-size:25px;letter-spacing:1px}
+.pp .t{font-size:16.5px;color:#344054;margin-top:2px}
+.pp .at{font-size:13px;color:var(--mu)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;color:#fff;margin-top:6px}
+.h4{font-size:14px;font-weight:700;color:var(--mu);margin:16px 4px 6px}
+.note{background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;font-size:15.5px;white-space:pre-wrap}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.rel{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.rel::-webkit-scrollbar{display:none}
+.rel button{flex:none;width:68px;border:0;background:none;padding:0;font-size:13px;line-height:1.3;text-align:center}
+.rel .av{width:56px;height:56px;margin:0 auto 4px}
+/* 表單 */
+.f label{display:block;font-size:14px;font-weight:700;color:#344054;margin:14px 2px 6px}
+.f input[type=text],.f textarea{width:100%;border:1px solid #D0D5DD;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+.f textarea{min-height:92px;resize:vertical}
+.f .cats{display:flex;flex-wrap:wrap;gap:8px}
+.f .cats button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:15px}
+.f .cats button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.phrow{display:flex;align-items:center;gap:14px}
+.phrow .av{width:84px;height:84px;font-size:26px}
+.phrow .btns{display:flex;flex-direction:column;gap:8px}
+.phrow .btns button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-size:15px}
+#viewer{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:20px}
+#viewer[hidden]{display:none}
+#viewer img{max-width:100%;max-height:100%;border-radius:8px}
+.alert{background:#FEF3F2;border:1px solid #FECDCA;color:#B42318;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px}
+@media(min-width:700px){.row{padding:10px 16px}}
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>董事長秘書手冊</h1>
+  <div class="sbox">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋 姓名、單位、地點、書名">
+    <button id="qx" type="button" aria-label="清除">✕</button>
+  </div>
+</header>
+<main id="view"></main>
+<button id="fab" type="button" aria-label="新增人物">＋</button>
+<nav id="tabs"></nav>
+<div id="sheet" hidden></div>
+<div id="viewer" hidden><img alt=""></div>
+<input id="phfile" type="file" accept="image/*" hidden>
+
+<script src="a2hs.js"></script>
+<script src="data.js"></script>
+<script src="credits.js"></script>
+<script>
+(function(){
+'use strict';
+var D = window.SEC_DATA, CR = window.SEC_CREDITS || {}, SRC = window.SEC_SOURCES || [];
+var LS = 'tcsec_v1', LSP = 'tcsec_ph_';
+var $ = function(s){ return document.querySelector(s); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+var CAT = {}, CATS = D.cats.map(function(c){ CAT[c[0]] = {name:c[1], color:c[2]}; return c[0]; });
+CAT.mine = {name:'其他', color:'#7A7F87'};
+var TABS = [
+  ['chair','董事長','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>'],
+  ['people','人物','<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.6 14.1c2.9-.2 5 1.9 5 5.4"/>'],
+  ['roles','經歷','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/>'],
+  ['books','著作','<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>'],
+  ['places','足跡','<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>']
+];
+var SEC_NAME = {now:'現任', past:'曾任', edu:'學歷', hon:'榮譽'};
+var PL_NAME = {abroad:'國外遊學與參訪', tw:'國內重要地點', tc:'天成體系據點'};
+var st = {tab:'chair', q:'', chip:'all', open:{}};
+var store = load();
+var stack = [], lastTop = null, afterPop = null;
+var PLN = {}; D.places.forEach(function(p){ if (p.img) PLN[p.img.replace(/^pl_|\.jpg$/g, '')] = p.n; });
+
+/* ── 本機資料（秘書自己加的人、改的內容、照片，只存在這支手機） ── */
+function load(){ try { var s = JSON.parse(localStorage.getItem(LS)); if (s && s.edits && s.custom) return s; } catch(e){} return {edits:{}, custom:[]}; }
+function persist(){ try { localStorage.setItem(LS, JSON.stringify(store)); return true; } catch(e){ alert('手機空間不足，沒有存進去'); return false; } }
+function getPhoto(id){ try { return localStorage.getItem(LSP + id) || ''; } catch(e){ return ''; } }
+function photoOf(p){ return getPhoto(p.id) || p.pimg || ''; }
+function today(){ var d = new Date(); return d.getFullYear() + '/' + (d.getMonth() + 1); }
+
+var PEOPLE = [];
+function buildPeople(){
+  PEOPLE = D.people.map(function(p){
+    var q = Object.assign({id:'b:' + p.n, builtin:1, pimg:p.img ? 'photos/p_' + p.n + '.jpg' : ''}, p), e = store.edits[q.id];
+    if (e) { Object.assign(q, e); q.edited = 1; }
+    return q;
+  });
+  store.custom.forEach(function(c){ PEOPLE.push(Object.assign({mine:1}, c)); });
+}
+function byId(id){ for (var i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].id === id) return PEOPLE[i]; return null; }
+function catOf(p){ return CAT[p.c] || CAT.mine; }
+function order(a, b){ var ca = CATS.indexOf(a.c), cb = CATS.indexOf(b.c); if (ca < 0) ca = 99; if (cb < 0) cb = 99; return ca - cb; }
+
+/* ── 搜尋 ── */
+function nz(s){ return String(s == null ? '' : s).toLowerCase().replace(/臺/g, '台').replace(/[\s・‧·．，,、。（）()「」〈〉《》:：/－—–\-]/g, ''); }
+function terms(){ return st.q.trim().split(/\s+/).map(nz).filter(Boolean); }
+function aliasOf(tags){ return (tags || []).map(function(t){ return t + ' ' + (D.alias[t] || ''); }).join(' '); }
+function hit(text, ts){ var h = nz(text); for (var i = 0; i < ts.length; i++) if (h.indexOf(ts[i]) < 0) return false; return true; }
+function hayP(p){ return [p.n, p.t, p.d, p.r, p.note, p.at, catOf(p).name, p.dead, aliasOf(p.k), (p.x || []).map(function(x){ return x.join(' '); }).join(' ')].join(' '); }
+function mark(text){
+  var s = esc(text), raw = st.q.trim().split(/\s+/).filter(Boolean);
+  raw.forEach(function(w){
+    var v = [w, w.replace(/臺/g, '台'), w.replace(/台/g, '臺')];
+    v.forEach(function(x, i){ if (i && x === w) return; if (!x) return;
+      var re = new RegExp('(' + esc(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+      s = s.replace(/(<[^>]*>)|([^<]+)/g, function(m, tag, txt){ return tag ? tag : txt.replace(re, '<mark>$1</mark>'); });
+    });
+  });
+  return s;
+}
+
+/* ── 小元件 ── */
+function initials(n){ n = String(n || '').trim(); return n.length > 2 ? n.slice(-2) : n; }
+function av(p, cls){
+  var u = photoOf(p);
+  return '<span class="av' + (cls ? ' ' + cls : '') + '" style="--c:' + catOf(p).color + '">' + (u ? '<img loading="lazy" alt="" src="' + esc(u) + '">' : esc(initials(p.n))) + '</span>';
+}
+function lastLine(p){ var x = p.x || []; if (x.length) { var l = x[x.length - 1]; return l[0] + '　' + l[1]; } return p.r || p.d || ''; }
+function row(p){
+  return '<button class="row" type="button" data-p="' + esc(p.id) + '">' + av(p) +
+    '<span class="rt"><b>' + mark(p.n) + '</b>' + (p.dead ? '<span class="tag dead">已故</span>' : '') + (p.mine ? '<span class="tag ed">我新增</span>' : '') +
+    '<small>' + mark(p.t || '') + '</small><em>' + mark(lastLine(p)) + '</em></span>' +
+    (p.at ? '<span class="ra">' + esc(p.at) + '</span>' : '') + '</button>';
+}
+function sec(key, title, count, inner, color){
+  var o = !!st.open[key];
+  return '<div class="sec' + (o ? ' open' : '') + '"><button class="sec-h" type="button" data-sec="' + esc(key) + '">' +
+    (color ? '<i class="dot" style="background:' + color + '"></i>' : '') + '<span>' + esc(title) + '</span>' +
+    (count != null ? '<em>' + count + '</em>' : '') + '<b class="chev">›</b></button>' +
+    (o ? '<div class="sec-b">' + inner() + '</div>' : '') + '</div>';
+}
+function tagCount(tag){ return PEOPLE.filter(function(p){ return (p.k || []).indexOf(tag) >= 0; }).length; }
+function roleItem(r){
+  var n = r.tag ? tagCount(r.tag) : 0;
+  return '<div class="item"><b>' + mark(r.o) + '</b><span class="r">' + mark(r.r) + '</span>' +
+    (r.p ? '<span class="p">' + mark(r.p) + '</span>' : '') + (r.d ? '<span class="d">' + mark(r.d) + '</span>' : '') +
+    (n ? '<button class="linkbtn" type="button" data-tag="' + esc(r.tag) + '">相關人物 ' + n + ' 位 ›</button>' : '') + '</div>';
+}
+function quoteItem(q){ return '<div class="quote"><q>' + mark(q.q) + '</q><small>' + mark(q.s) + (q.v ? '<span class="vtag">報導轉述</span>' : '') + '</small></div>'; }
+function ideaItem(i){ return '<div class="item"><b>' + mark(i.t) + '</b><span class="d">' + mark(i.d) + '</span></div>'; }
+function placeItem(p){
+  return '<div class="place">' + (p.img ? '<img loading="lazy" alt="" src="photos/' + esc(p.img) + '" data-zoom="photos/' + esc(p.img) + '">' : '') +
+    '<div class="pi"><div class="pn">' + esc(p.f) + ' ' + mark(p.n) + '</div><div class="pl">' + mark([p.loc, p.w].filter(Boolean).join('・')) + '</div>' +
+    '<div class="pd">' + mark(p.d) + '</div></div></div>';
+}
+function tlList(items){ return '<ul class="tl">' + items.map(function(t){ return '<li><b>' + mark(t[0]) + '</b><span>' + mark(t[1]) + '</span></li>'; }).join('') + '</ul>'; }
+function bookItem(b, i){
+  var key = 'bk' + i, o = !!st.open[key];
+  return '<div class="book"><div class="cover" style="background:' + b.color + '"><b>' + esc(b.t) + '</b><small>張育美</small></div><div class="binfo">' +
+    '<h3>' + mark('《' + b.t + '》') + '</h3><div class="s">' + mark(b.sub) + '</div>' +
+    '<div class="m">第 ' + b.no + ' 本・' + esc(b.pub) + '・' + esc(b.date) + '・' + b.pages + ' 頁' + (b.price ? '・定價 ' + esc(b.price) : '') + '<br>ISBN ' + esc(b.isbn) + '</div>' +
+    '<p>' + mark(b.d) + '</p>' + (b.launch ? '<p>' + mark(b.launch) + '</p>' : '') + (b.rec ? '<p>' + mark(b.rec) + '</p>' : '') +
+    '<button class="small-btn" type="button" data-sec="' + key + '">' + (o ? '收起目錄' : '看目錄') + '</button>' +
+    (o ? '<ol>' + b.ch.map(function(c){ return '<li>' + mark(c) + '</li>'; }).join('') + '</ol>' : '') + '</div></div>';
+}
+
+/* ── 各頁 ── */
+function vChair(){
+  var c = D.chair, inApp = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  return '<div class="hero"><img src="' + esc(c.img) + '" alt="" data-zoom="' + esc(c.img) + '"><div><b>' + esc(c.name) + '</b><span>' + esc(c.title) + '</span><ul>' +
+    c.now.map(function(n){ return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div></div>' +
+    '<div class="card"><dl class="kv">' + c.basics.map(function(b){ return '<dt>' + esc(b[0]) + '</dt><dd>' + esc(b[1]) + '</dd>'; }).join('') + '</dl></div>' +
+    '<div class="card vals">' + c.values.map(function(v){ return '<div><b>' + esc(v[0]) + '</b><small>' + esc(v[1]) + '</small></div>'; }).join('') + '</div>' +
+    sec('tl', '大事年表', c.timeline.length, function(){ return tlList(c.timeline.slice().reverse()); }) +
+    (inApp ? '' : '<button class="btn" type="button" data-act="a2hs">📲 變成手機 App</button>') +
+    '<div class="foot">資料整理至 ' + esc(D.ver) + '　<button type="button" data-act="sources">資料與照片來源</button></div>';
+}
+function vPeople(){
+  var chips = [['all','全部'], ['fav','常見']].concat(CATS.map(function(k){ return [k, CAT[k].name]; }));
+  if (store.custom.length) chips.push(['mine','我新增的']);
+  var h = '<div class="chips">' + chips.map(function(c){ return '<button class="chip' + (st.chip === c[0] ? ' on' : '') + '" type="button" data-chip="' + c[0] + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>';
+  if (st.chip === 'all') {
+    var groups = CATS.concat(['mine']);
+    return h + groups.map(function(k){
+      var ps = PEOPLE.filter(function(p){ return k === 'mine' ? !CAT[p.c] || p.c === 'mine' : p.c === k; });
+      if (!ps.length) return '';
+      return sec('cat_' + k, k === 'mine' ? '其他' : CAT[k].name, ps.length, function(){ return ps.map(row).join(''); }, CAT[k].color);
+    }).join('');
+  }
+  var list = PEOPLE.filter(function(p){
+    if (st.chip === 'fav') return p.f;
+    if (st.chip === 'mine') return p.mine;
+    return p.c === st.chip;
+  });
+  if (st.chip === 'fav') list.sort(order);
+  return h + (list.length ? '<div class="list">' + list.map(row).join('') + '</div>' : '<div class="empty">沒有人</div>');
+}
+function vRoles(){
+  return ['now','past','edu','hon'].map(function(s){
+    var rs = D.roles.filter(function(r){ return r.s === s; });
+    return sec('r_' + s, SEC_NAME[s], rs.length, function(){ return rs.map(roleItem).join(''); });
+  }).join('');
+}
+function vBooks(){
+  return '<div class="list">' + D.books.map(bookItem).join('') + '</div><div style="height:10px"></div>' +
+    sec('quotes', '董事長說過的話', D.quotes.length, function(){ return D.quotes.map(quoteItem).join(''); }) +
+    sec('ideas', '理念與常講的說法', D.ideas.length, function(){ return D.ideas.map(ideaItem).join(''); });
+}
+function vPlaces(){
+  return ['abroad','tw','tc'].map(function(s){
+    var ps = D.places.filter(function(p){ return p.s === s; });
+    return sec('pl_' + s, PL_NAME[s], ps.length, function(){ return ps.map(placeItem).join(''); });
+  }).join('');
+}
+function vSearch(){
+  var ts = terms(), out = '', n = 0;
+  var ps = PEOPLE.filter(function(p){ return hit(hayP(p), ts); }).sort(function(a, b){ return (b.f || 0) - (a.f || 0) || order(a, b); });
+  if (ps.length) { n += ps.length; out += '<div class="grp">人物 ' + ps.length + '</div><div class="list">' + ps.map(row).join('') + '</div>'; }
+  var rs = D.roles.filter(function(r){ return hit([r.o, r.r, r.p, r.d, SEC_NAME[r.s], aliasOf([r.tag])].join(' '), ts); });
+  if (rs.length) { n += rs.length; out += '<div class="grp">經歷 ' + rs.length + '</div><div class="list">' + rs.map(function(r){ return roleItem(Object.assign({}, r, {p:[SEC_NAME[r.s], r.p].filter(Boolean).join('・')})); }).join('') + '</div>'; }
+  var bs = D.books.filter(function(b){ return hit([b.t, b.sub, b.pub, b.date, b.d, b.launch, b.rec, b.ch.join(' '), '書 著作'].join(' '), ts); });
+  if (bs.length) { n += bs.length; out += '<div class="grp">著作 ' + bs.length + '</div><div class="list">' + bs.map(function(b){ return bookItem(b, D.books.indexOf(b)); }).join('') + '</div>'; }
+  var qs = D.quotes.filter(function(q){ return hit(q.q + ' ' + q.s, ts); });
+  if (qs.length) { n += qs.length; out += '<div class="grp">董事長說過 ' + qs.length + '</div><div class="list">' + qs.map(quoteItem).join('') + '</div>'; }
+  var is = D.ideas.filter(function(i){ return hit(i.t + ' ' + i.d, ts); });
+  if (is.length) { n += is.length; out += '<div class="grp">理念 ' + is.length + '</div><div class="list">' + is.map(ideaItem).join('') + '</div>'; }
+  var ls = D.places.filter(function(p){ return hit([p.n, p.loc, p.w, p.d, PL_NAME[p.s]].join(' '), ts); });
+  if (ls.length) { n += ls.length; out += '<div class="grp">足跡 ' + ls.length + '</div><div class="list">' + ls.map(placeItem).join('') + '</div>'; }
+  var tl = D.chair.timeline.filter(function(t){ return hit(t.join(' '), ts); });
+  if (tl.length) { n += tl.length; out += '<div class="grp">大事年表 ' + tl.length + '</div><div class="list">' + tlList(tl) + '</div>'; }
+  var bk = D.chair.basics.filter(function(b){ return hit(b.join(' '), ts); });
+  if (bk.length) { n += bk.length; out += '<div class="grp">董事長基本資料</div><div class="card"><dl class="kv">' + bk.map(function(b){ return '<dt>' + mark(b[0]) + '</dt><dd>' + mark(b[1]) + '</dd>'; }).join('') + '</dl></div>'; }
+  return n ? out : '<div class="empty">找不到「' + esc(st.q.trim()) + '」</div>';
+}
+
+function render(keepScroll){
+  var y = window.scrollY;
+  $('#tabs').innerHTML = TABS.map(function(t){
+    return '<button type="button" data-tab="' + t[0] + '" class="' + (st.tab === t[0] && !st.q.trim() ? 'on' : '') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + t[2] + '</svg>' + t[1] + '</button>';
+  }).join('');
+  $('#view').innerHTML = st.q.trim() ? vSearch() : ({chair:vChair, people:vPeople, roles:vRoles, books:vBooks, places:vPlaces})[st.tab]();
+  $('#fab').classList.toggle('on', st.tab === 'people' && !st.q.trim());
+  $('#qx').classList.toggle('on', !!st.q);
+  if (keepScroll) window.scrollTo(0, y);
+}
+
+/* ── 全螢幕頁（返回鍵可關） ── */
+function openSheet(fn){ stack.push(fn); history.pushState({sheet:stack.length}, ''); drawSheet(); }
+function drawSheet(){
+  var sh = $('#sheet');
+  if (!stack.length) { sh.hidden = true; sh.innerHTML = ''; sh.onclick = null; lastTop = null; document.body.style.overflow = ''; return; }
+  var top = stack[stack.length - 1], prev = sh.querySelector('.sh-b'), keep = (top === lastTop && prev) ? prev.scrollTop : 0;
+  lastTop = top; sh.onclick = null;
+  var r = top();
+  sh.innerHTML = '<div class="sh-h"><button class="x" type="button" data-act="back" aria-label="返回">' + (stack.length > 1 ? '‹' : '✕') + '</button><h2>' + esc(r.title) + '</h2>' +
+    (r.right || '<button type="button" disabled></button>') + '</div><div class="sh-b">' + r.body + '</div>';
+  sh.hidden = false; document.body.style.overflow = 'hidden';
+  sh.querySelector('.sh-b').scrollTop = keep;
+  if (r.after) r.after(sh);
+}
+var guard = null; // 編輯頁有沒存的修改
+window.addEventListener('popstate', function(e){
+  var target = (e.state && e.state.sheet) || 0;
+  if (stack.length <= target) return;
+  if (guard && guard()) {
+    if (!confirm('還沒儲存，確定放棄修改？')) { history.pushState({sheet:stack.length}, ''); return; }
+  }
+  guard = null;
+  while (stack.length > target) stack.pop();
+  drawSheet();
+  if (!stack.length) render(true);
+  if (afterPop) { var f = afterPop; afterPop = null; f(); }
+});
+function back(){ history.back(); }
+
+function personPage(id){
+  return function(){
+    var p = byId(id);
+    if (!p) return {title:'', body:'<div class="empty">這個人已經刪除了</div>'};
+    var c = catOf(p), u = photoOf(p), tags = p.k || [];
+    var rel = PEOPLE.filter(function(o){ return o !== p && (o.k || []).some(function(t){ return tags.indexOf(t) >= 0; }); })
+      .map(function(o){ return [o, (o.k || []).filter(function(t){ return tags.indexOf(t) >= 0; }).length + (o.f ? 0.5 : 0)]; })
+      .sort(function(a, b){ return b[1] - a[1]; }).slice(0, 24).map(function(a){ return a[0]; });
+    var body = '<div class="pp">' + (u ? av(p, 'big').replace('<img', '<img data-zoom="' + esc(u) + '"') : av(p, 'big')) +
+      '<h3>' + esc(p.n) + (p.dead ? '<span class="tag dead">已故</span>' : '') + '</h3><div class="t">' + esc(p.t || '') + '</div>' +
+      (p.at ? '<div class="at">職稱時間 ' + esc(p.at) + '</div>' : '') + (p.dead ? '<div class="at" style="color:var(--red)">' + esc(p.dead) + '</div>' : '') +
+      '<span class="pill" style="background:' + c.color + '">' + esc(c.name) + '</span></div>' +
+      (p.d ? '<div class="h4">簡介</div><div class="card">' + esc(p.d) + '</div>' : '') +
+      (p.r ? '<div class="h4">和董事長的關係</div><div class="card">' + esc(p.r) + '</div>' : '') +
+      ((p.x || []).length ? '<div class="h4">和董事長同場</div><div class="card" style="padding:0">' + tlList(p.x) + '</div>' : '') +
+      (p.note ? '<div class="h4">秘書備註</div><div class="note">' + esc(p.note) + '</div>' : '') +
+      (tags.length ? '<div class="h4">標籤</div><div class="tags">' + tags.map(function(t){ return '<button class="chip" type="button" data-tag="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>' : '') +
+      (rel.length ? '<div class="h4">相關人物</div><div class="rel">' + rel.map(function(o){ return '<button type="button" data-p="' + esc(o.id) + '">' + av(o) + esc(o.n) + '</button>'; }).join('') + '</div>' : '');
+    return {title:p.n, body:body, right:'<button type="button" data-act="edit" data-id="' + esc(p.id) + '">編輯</button>'};
+  };
+}
+function tagPage(tag){
+  return function(){
+    var ps = PEOPLE.filter(function(p){ return (p.k || []).indexOf(tag) >= 0; }).sort(function(a, b){ return (b.f || 0) - (a.f || 0) || order(a, b); });
+    return {title:tag + '（' + ps.length + ' 位）', body:ps.length ? '<div class="list">' + ps.map(row).join('') + '</div>' : '<div class="empty">沒有人</div>'};
+  };
+}
+function sourcesPage(){
+  return {title:'資料與照片來源', body:
+    '<div class="h4">資料來源</div><div class="list">' + SRC.map(function(s){ return '<div class="item"><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></div>'; }).join('') + '</div>' +
+    '<div class="h4">照片來源（Wikimedia Commons）</div><div class="list">' + Object.keys(CR).map(function(k){ var c = CR[k];
+      return '<div class="item"><b>' + esc(PLN[c[0]] || c[0]) + '</b>' +
+        '<span class="p">' + esc(c[2] || '') + '・' + esc(c[3] || '') + '</span><span class="p"><a href="' + esc(c[4] || '#') + '" target="_blank" rel="noopener">' + esc(c[1]) + '</a></span></div>'; }).join('') + '</div>' +
+    '<div class="foot">秘書自己新增或修改的人物、照片、備註只存在這支手機。</div>'};
+}
+
+/* ── 新增／編輯人物 ── */
+function editPage(id){
+  var p = id ? byId(id) : null, isNew = !p;
+  var f = {n:p ? p.n : '', t:p ? p.t || '' : '', c:p ? (CAT[p.c] && p.c !== 'mine' ? p.c : 'mine') : 'mine', d:p ? p.d || '' : '',
+    x:p ? (p.x || []).map(function(x){ return x.join(' '); }).join('\n') : '', note:p ? p.note || '' : ''};
+  var ph = {cur:p ? photoOf(p) : '', pending:undefined};
+  var init = JSON.stringify(f);
+  function read(sh){
+    f.n = sh.querySelector('#fn').value.trim(); f.t = sh.querySelector('#ft').value.trim();
+    f.d = sh.querySelector('#fd').value.trim(); f.x = sh.querySelector('#fx').value; f.note = sh.querySelector('#fnote').value.trim();
+  }
+  function shown(){ return ph.pending !== undefined ? (ph.pending || (p && p.pimg) || '') : ph.cur; }
+  return function(){
+    var u = shown();
+    var body = '<div class="f">' +
+      '<label>照片</label><div class="phrow"><span class="av" style="--c:' + (CAT[f.c] || CAT.mine).color + '">' + (u ? '<img alt="" src="' + esc(u) + '">' : esc(initials(f.n) || '?')) + '</span>' +
+      '<div class="btns"><button type="button" data-act="pick">拍照／選照片</button>' + ((ph.pending ? true : ph.pending === undefined && p && getPhoto(p.id)) ? '<button type="button" data-act="unpick">移除照片</button>' : '') + '</div></div>' +
+      '<label for="fn">姓名</label><input id="fn" type="text" value="' + esc(f.n) + '" autocomplete="off">' +
+      '<label for="ft">職稱</label><input id="ft" type="text" value="' + esc(f.t) + '" autocomplete="off">' +
+      '<label>分類</label><div class="cats">' + CATS.concat(['mine']).map(function(k){ return '<button type="button" data-cat="' + k + '" class="' + (f.c === k ? 'on' : '') + '">' + esc(CAT[k].name) + '</button>'; }).join('') + '</div>' +
+      '<label for="fd">簡介</label><textarea id="fd">' + esc(f.d) + '</textarea>' +
+      '<label for="fx">和董事長同場（一行一件：日期 空格 事情）</label><textarea id="fx" placeholder="2026/12/3 醫療科技展">' + esc(f.x) + '</textarea>' +
+      '<label for="fnote">秘書備註</label><textarea id="fnote">' + esc(f.note) + '</textarea>' +
+      '<div style="height:16px"></div><button class="btn" type="button" data-act="save">儲存</button>' +
+      (!isNew && p.mine ? '<button class="btn red" type="button" data-act="del">刪除這個人</button>' : '') +
+      (!isNew && p.builtin && (p.edited || getPhoto(p.id)) ? '<button class="btn ghost" type="button" data-act="reset">還原成原本的資料</button>' : '') + '</div>';
+    return {title:isNew ? '新增人物' : '編輯 ' + p.n, body:body, after:function(sh){
+      guard = function(){ read(sh); return JSON.stringify(f) !== init || ph.pending !== undefined; };
+      sh.onclick = function(e){
+        var b = e.target.closest('[data-cat],[data-act]'); if (!b) return;
+        if (b.dataset.cat) { read(sh); f.c = b.dataset.cat; drawSheet(); return; }
+        var a = b.dataset.act;
+        if (a === 'pick') { read(sh); pickPhoto(function(url){ ph.pending = url; drawSheet(); }); }
+        else if (a === 'unpick') { read(sh); ph.pending = ''; drawSheet(); }
+        else if (a === 'save') {
+          read(sh);
+          if (!f.n) { alert('請填姓名'); return; }
+          if (!confirm('儲存「' + f.n + '」的資料？')) return;
+          var x = f.x.split('\n').map(function(l){ l = l.trim(); if (!l) return null; var m = l.match(/^(\S+)\s+(.+)$/); return m && /\d/.test(m[1]) ? [m[1], m[2]] : ['', l]; }).filter(Boolean);
+          var rec = {n:f.n, t:f.t, c:f.c, d:f.d, x:x, note:f.note};
+          var pid;
+          if (isNew) { pid = 'u' + Date.now(); rec.id = pid; rec.at = today(); store.custom.push(rec); }
+          else if (p.mine) { pid = p.id; rec.id = pid; rec.at = (f.t !== (p.t || '') ? today() : p.at); store.custom = store.custom.map(function(c){ return c.id === pid ? rec : c; }); }
+          else { pid = p.id; var orig = D.people.filter(function(o){ return 'b:' + o.n === pid; })[0] || {};
+            if (f.t !== (orig.t || '')) rec.at = today(); else rec.at = orig.at;
+            store.edits[pid] = rec; }
+          if (ph.pending !== undefined) {
+            try { if (ph.pending) localStorage.setItem(LSP + pid, ph.pending); else localStorage.removeItem(LSP + pid); }
+            catch(err){ alert('手機空間不足，照片沒有存進去'); }
+          }
+          if (!persist()) return;
+          buildPeople(); guard = null; render(true);
+          if (isNew) afterPop = function(){ openSheet(personPage(pid)); };
+          history.back();
+        }
+        else if (a === 'del') {
+          if (!confirm('刪除「' + p.n + '」？刪了就救不回來。')) return;
+          store.custom = store.custom.filter(function(c){ return c.id !== p.id; });
+          try { localStorage.removeItem(LSP + p.id); } catch(err){}
+          persist(); buildPeople(); guard = null; render(true); history.go(-2);
+        }
+        else if (a === 'reset') {
+          if (!confirm('把「' + p.n + '」還原成原本的資料？你改的內容和照片都會清掉。')) return;
+          delete store.edits[p.id]; try { localStorage.removeItem(LSP + p.id); } catch(err){}
+          persist(); buildPeople(); guard = null; render(true); history.back();
+        }
+      };
+    }};
+  };
+}
+function pickPhoto(cb){
+  var inp = $('#phfile'); inp.value = '';
+  inp.onchange = function(){
+    var file = inp.files && inp.files[0]; if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var M = 480, s = Math.min(1, M / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        cb(cv.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function(){ alert('這張照片讀不進來，換一張試試'); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  };
+  inp.click();
+}
+
+/* ── 事件 ── */
+document.addEventListener('click', function(e){
+  var z = e.target.closest('[data-zoom]');
+  if (z) { var v = $('#viewer'); v.querySelector('img').src = z.dataset.zoom; v.hidden = false; return; }
+  if (e.target.closest('#viewer')) { $('#viewer').hidden = true; return; }
+  var b = e.target.closest('[data-tab],[data-chip],[data-sec],[data-p],[data-tag],[data-act]');
+  if (!b) return;
+  var inSheet = !!b.closest('#sheet');
+  if (b.dataset.tab) { st.tab = b.dataset.tab; st.q = ''; $('#q').value = ''; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.chip) { st.chip = b.dataset.chip; render(true); return; }
+  if (b.dataset.sec) { st.open[b.dataset.sec] = !st.open[b.dataset.sec]; render(true); return; }
+  if (b.dataset.p) { $('#q').blur(); openSheet(personPage(b.dataset.p)); return; }
+  if (b.dataset.tag) { openSheet(tagPage(b.dataset.tag)); return; }
+  var a = b.dataset.act;
+  if (a === 'back') back();
+  else if (a === 'edit') openSheet(editPage(b.dataset.id));
+  else if (a === 'sources') openSheet(sourcesPage);
+  else if (a === 'a2hs' && window.A2HS) A2HS.open();
+});
+$('#fab').addEventListener('click', function(){ openSheet(editPage(null)); });
+var qt = null;
+$('#q').addEventListener('input', function(e){ clearTimeout(qt); var v = e.target.value; qt = setTimeout(function(){ st.q = v; render(); window.scrollTo(0, 0); }, 120); });
+$('#q').addEventListener('keydown', function(e){ if (e.key === 'Enter') e.target.blur(); });
+$('#qx').addEventListener('click', function(){ $('#q').value = ''; st.q = ''; render(); $('#q').focus(); });
+
+buildPeople();
+history.replaceState({sheet:0}, '');
+render();
+if (window.A2HS) A2HS.init({name:'秘書手冊', color:'#1F3B64', manifest:'manifest.json', bar:false});
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
