@@ -30,7 +30,8 @@ a{color:var(--teal)}
 .sbox svg{position:absolute;left:11px;top:11px;width:20px;height:20px;color:#98A2B3}
 #qx{position:absolute;right:4px;top:4px;width:34px;height:34px;border:0;border-radius:50%;background:#E9EDF2;color:#475467;font-size:16px;display:none}
 #qx.on{display:block}
-main{max-width:760px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom));min-height:100vh;min-height:100lvh}
+html{overflow-y:scroll;overscroll-behavior-y:none}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 #tabs button{flex:1;max-width:130px;min-width:0;border:0;background:none;padding:7px 0 6px;font-size:12.5px;line-height:1.2;color:#7B8494;display:flex;flex-direction:column;align-items:center;gap:3px}
 #tabs svg{width:24px;height:24px}
@@ -102,6 +103,11 @@ main{max-width:760px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-i
 .binfo .m{font-size:13.5px;color:#344054;margin:4px 0}
 .binfo p{margin:6px 0 0;font-size:15px;color:#344054}
 .binfo ol{margin:6px 0 0;padding-left:22px;font-size:14px;color:#475467}
+.med{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.sec-b>.med:first-child,.list>.med:first-child{border-top:0}
+.med img,.med i{flex:none;width:104px;height:69px;border-radius:8px;object-fit:cover;background:#E9EDF2;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px}
+.med b{display:block;font-size:15.5px;line-height:1.45}
+.med .p{display:block;font-size:13px;color:var(--mu)}
 .small-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:14px;margin-top:8px}
 .quote{padding:12px 14px;border-top:1px solid var(--line)}
 .sec-b>.quote:first-child{border-top:0}
@@ -368,8 +374,13 @@ function vLeg(){
     sec('lg_wq', '書面質詢', LG.written.length, function(){ return LG.written.slice().reverse().map(legWq).join(''); }) +
     '<div class="foot">列名提案 ' + S.listed + ' 件、連署 ' + S.cosign.toLocaleString() + ' 件</div>';
 }
+function mediaItem(m){
+  return '<a class="med" href="' + esc(m[4]) + '" target="_blank" rel="noopener">' + (m[5] ? '<img loading="lazy" alt="" src="' + esc(m[5]) + '">' : '<i>' + (/影音/.test(m[2]) ? '▶' : '📰') + '</i>') +
+    '<span><span class="p">' + mark([m[0], m[1], m[2]].filter(Boolean).join('・')) + '</span><b>' + mark(m[3]) + '</b></span></a>';
+}
 function vBooks(){
   return '<div class="list">' + D.books.map(bookItem).join('') + '</div><div style="height:10px"></div>' +
+    sec('media', '媒體專訪與報導', (D.media || []).length, function(){ return D.media.map(mediaItem).join(''); }) +
     sec('quotes', '董事長說過的話', D.quotes.length, function(){ return D.quotes.map(quoteItem).join(''); }) +
     sec('ideas', '理念與常講的說法', D.ideas.length, function(){ return D.ideas.map(ideaItem).join(''); });
 }
@@ -387,6 +398,8 @@ function vSearch(){
   if (rs.length) { n += rs.length; out += '<div class="grp">經歷 ' + rs.length + '</div><div class="list">' + rs.map(function(r){ return roleItem(Object.assign({}, r, {p:[SEC_NAME[r.s], r.p].filter(Boolean).join('・')})); }).join('') + '</div>'; }
   var bs = D.books.filter(function(b){ return hit([b.t, b.sub, b.pub, b.date, b.d, b.launch, b.rec, b.ch.join(' '), '書 著作'].join(' '), ts); });
   if (bs.length) { n += bs.length; out += '<div class="grp">著作 ' + bs.length + '</div><div class="list">' + bs.map(function(b){ return bookItem(b, D.books.indexOf(b)); }).join('') + '</div>'; }
+  var ms = (D.media || []).filter(function(m){ return hit(m.slice(0, 4).join(' ') + ' 專訪 媒體 報導', ts); });
+  if (ms.length) { n += ms.length; out += '<div class="grp">媒體專訪 ' + ms.length + '</div><div class="list">' + ms.map(mediaItem).join('') + '</div>'; }
   var qs = D.quotes.filter(function(q){ return hit(q.q + ' ' + q.s, ts); });
   if (qs.length) { n += qs.length; out += '<div class="grp">董事長說過 ' + qs.length + '</div><div class="list">' + qs.map(quoteItem).join('') + '</div>'; }
   var is = D.ideas.filter(function(i){ return hit(i.t + ' ' + i.d, ts); });
@@ -588,7 +601,13 @@ document.addEventListener('click', function(e){
   var inSheet = !!b.closest('#sheet');
   if (b.dataset.tab) { st.tab = b.dataset.tab; st.q = ''; $('#q').value = ''; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.chip) { st.chip = b.dataset.chip; render(true); return; }
-  if (b.dataset.sec) { st.open[b.dataset.sec] = !st.open[b.dataset.sec]; render(true); return; }
+  if (b.dataset.sec) {
+    var k = b.dataset.sec, y0 = b.getBoundingClientRect().top;
+    st.open[k] = !st.open[k]; render(true);
+    var nb = document.querySelector('#view [data-sec="' + k + '"]');
+    if (nb) window.scrollBy(0, nb.getBoundingClientRect().top - y0);
+    return;
+  }
   if (b.dataset.p) { $('#q').blur(); openSheet(personPage(b.dataset.p)); return; }
   if (b.dataset.tag) { openSheet(tagPage(b.dataset.tag)); return; }
   var a = b.dataset.act;
