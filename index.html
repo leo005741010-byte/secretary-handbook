@@ -166,6 +166,22 @@ mark{background:#FFE58F;color:inherit;border-radius:3px;padding:0 1px}
 #viewer{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:20px}
 #viewer[hidden]{display:none}
 #viewer img{max-width:100%;max-height:100%;border-radius:8px}
+#crop{position:fixed;inset:0;z-index:90;background:#101418;color:#fff;display:flex;flex-direction:column;align-items:center;touch-action:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#crop[hidden]{display:none}
+#crop .ctop{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
+#crop .ctop b{font-size:17px}
+#crop button{font:inherit;color:#fff;background:transparent;border:0;padding:8px 12px;border-radius:10px;font-size:16px}
+#crop .ctop .ok{background:var(--teal);font-weight:700;padding:8px 18px}
+#crop .cmid{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+#crop .cstage{position:relative;overflow:hidden;background:#fff;border-radius:4px;cursor:grab}
+#crop .cstage,#crop .cstage *{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#crop .cstage canvas{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}
+#crop .cstage i{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(16,20,24,.5);outline:2px solid rgba(255,255,255,.9);outline-offset:-2px;pointer-events:none}
+#crop .czoom{display:flex;align-items:center;gap:6px;width:100%;max-width:420px;padding:14px 16px 4px}
+#crop .czoom button{font-size:24px;line-height:1;width:44px;height:44px;padding:0;background:rgba(255,255,255,.12);border-radius:50%;flex:none}
+#crop .czoom input{flex:1;accent-color:#5FC3CF;height:30px}
+#crop .cfoot{padding:6px 0 16px}
+#crop .cfoot button{background:rgba(255,255,255,.12);font-size:15px}
 .alert{background:#FEF3F2;border:1px solid #FECDCA;color:#B42318;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px}
 @media(min-width:700px){.row{padding:10px 16px}}
 </style>
@@ -184,6 +200,12 @@ mark{background:#FFE58F;color:inherit;border-radius:3px;padding:0 1px}
 <nav id="tabs"></nav>
 <div id="sheet" hidden></div>
 <div id="viewer" hidden><img alt=""></div>
+<div id="crop" hidden>
+  <div class="ctop"><button type="button" data-c="cancel">取消</button><b>調整頭像</b><button type="button" class="ok" data-c="ok">完成</button></div>
+  <div class="cmid"><div class="cstage"><i></i></div></div>
+  <div class="czoom"><button type="button" data-c="out" aria-label="縮小">－</button><input type="range" min="0" max="1000" step="1" aria-label="放大縮小"><button type="button" data-c="in" aria-label="放大">＋</button></div>
+  <div class="cfoot"><button type="button" data-c="reset">重來</button></div>
+</div>
 <input id="phfile" type="file" accept="image/*" hidden>
 
 <script src="a2hs.js"></script>
@@ -452,6 +474,7 @@ function drawSheet(){
 var guard = null; // 編輯頁有沒存的修改
 window.addEventListener('popstate', function(e){
   var target = (e.state && e.state.sheet) || 0;
+  if (crop) { closeCrop(); history.pushState({sheet:stack.length}, ''); return; }
   if (stack.length <= target) return;
   if (guard && guard()) {
     if (!confirm('還沒儲存，確定放棄修改？')) { history.pushState({sheet:stack.length}, ''); return; }
@@ -516,7 +539,7 @@ function editPage(id){
     var u = shown();
     var body = '<div class="f">' +
       '<label>照片</label><div class="phrow"><span class="av" style="--c:' + (CAT[f.c] || CAT.mine).color + '">' + (u ? '<img alt="" src="' + esc(u) + '">' : esc(initials(f.n) || '?')) + '</span>' +
-      '<div class="btns"><button type="button" data-act="pick">拍照／選照片</button>' + ((ph.pending ? true : ph.pending === undefined && p && getPhoto(p.id)) ? '<button type="button" data-act="unpick">移除照片</button>' : '') + '</div></div>' +
+      '<div class="btns"><button type="button" data-act="pick">拍照／選照片</button>' + (u ? '<button type="button" data-act="adjust">放大縮小・調位置</button>' : '') + ((ph.pending ? true : ph.pending === undefined && p && getPhoto(p.id)) ? '<button type="button" data-act="unpick">移除照片</button>' : '') + '</div></div>' +
       '<label for="fn">姓名</label><input id="fn" type="text" value="' + esc(f.n) + '" autocomplete="off">' +
       '<label for="ft">職稱</label><input id="ft" type="text" value="' + esc(f.t) + '" autocomplete="off">' +
       '<label>分類</label><div class="cats">' + CATS.concat(['mine']).map(function(k){ return '<button type="button" data-cat="' + k + '" class="' + (f.c === k ? 'on' : '') + '">' + esc(CAT[k].name) + '</button>'; }).join('') + '</div>' +
@@ -533,6 +556,7 @@ function editPage(id){
         if (b.dataset.cat) { read(sh); f.c = b.dataset.cat; drawSheet(); return; }
         var a = b.dataset.act;
         if (a === 'pick') { read(sh); pickPhoto(function(url){ ph.pending = url; drawSheet(); }); }
+        else if (a === 'adjust') { read(sh); loadImg(shown(), function(img){ openCrop(img, function(url){ ph.pending = url; drawSheet(); }, false); }); }
         else if (a === 'unpick') { read(sh); ph.pending = ''; drawSheet(); }
         else if (a === 'save') {
           read(sh);
@@ -575,20 +599,105 @@ function pickPhoto(cb){
   inp.onchange = function(){
     var file = inp.files && inp.files[0]; if (!file) return;
     var fr = new FileReader();
-    fr.onload = function(){
-      var img = new Image();
-      img.onload = function(){
-        var M = 480, s = Math.min(1, M / Math.max(img.width, img.height)), cv = document.createElement('canvas');
-        cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        cb(cv.toDataURL('image/jpeg', 0.82));
-      };
-      img.onerror = function(){ alert('這張照片讀不進來，換一張試試'); };
-      img.src = fr.result;
-    };
+    fr.onload = function(){ loadImg(fr.result, function(img){ openCrop(img, cb, true); }); };
     fr.readAsDataURL(file);
   };
   inp.click();
+}
+function loadImg(src, cb){
+  var img = new Image();
+  img.onload = function(){ cb(img); };
+  img.onerror = function(){ alert('這張照片讀不進來，換一張試試'); };
+  img.src = src;
+}
+
+/* ── 調整頭像：拖曳移動、兩指／滑桿放大縮小，存成正方形 480×480 ── */
+var crop = null;
+function openCrop(img, cb, fresh){
+  var M = 1600, k0 = Math.min(1, M / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+  var src = document.createElement('canvas');
+  src.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k0)); src.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k0));
+  var g = src.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, src.width, src.height);
+  var box = $('#crop'), stage = box.querySelector('.cstage'), rng = box.querySelector('input[type=range]');
+  var old = stage.querySelector('canvas'); if (old) stage.removeChild(old);
+  stage.insertBefore(src, stage.firstChild);
+  box.hidden = false;
+  var F = Math.floor(Math.max(200, Math.min(window.innerWidth - 32, window.innerHeight - 230, 440)));
+  stage.style.width = stage.style.height = F + 'px';
+  src.style.width = src.width + 'px'; src.style.height = src.height + 'px';
+  var w = src.width, h = src.height, minS = F / Math.max(w, h), cover = F / Math.min(w, h), maxS = Math.max(cover * 6, F / 60);
+  var c = crop = {s:cover, x:0, y:0};
+  function clamp(){
+    c.s = Math.min(maxS, Math.max(minS, c.s));
+    var W = w * c.s, H = h * c.s;
+    c.x = Math.min(Math.max(0, F - W), Math.max(Math.min(0, F - W), c.x));
+    c.y = Math.min(Math.max(0, F - H), Math.max(Math.min(0, F - H), c.y));
+  }
+  function show(){
+    clamp();
+    src.style.transform = 'translate(' + c.x + 'px,' + c.y + 'px) scale(' + c.s + ')';
+    rng.value = Math.round(1000 * Math.log(c.s / minS) / Math.log(maxS / minS));
+  }
+  function zoomTo(s2, px, py){
+    if (px == null) { px = F / 2; py = F / 2; }
+    var r = Math.min(maxS, Math.max(minS, s2)) / c.s;
+    c.x = px - (px - c.x) * r; c.y = py - (py - c.y) * r; c.s *= r; show();
+  }
+  function reset(){
+    c.s = cover; c.x = (F - w * c.s) / 2;
+    c.y = fresh ? -(h * c.s - F) * 0.25 : (F - h * c.s) / 2;
+    show();
+  }
+  reset();
+  var pts = {}, last = null;
+  function info(){
+    var ids = Object.keys(pts), a = pts[ids[0]], b = pts[ids[1]];
+    if (!b) return {n:1, x:a.x, y:a.y};
+    return {n:2, x:(a.x + b.x) / 2, y:(a.y + b.y) / 2, d:Math.hypot(a.x - b.x, a.y - b.y)};
+  }
+  function local(e){ var r = stage.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; }
+  stage.onpointerdown = function(e){
+    e.preventDefault();
+    try { stage.setPointerCapture(e.pointerId); } catch(err){}
+    pts[e.pointerId] = local(e); last = info();
+  };
+  stage.onpointermove = function(e){
+    if (!pts[e.pointerId]) return;
+    e.preventDefault();
+    pts[e.pointerId] = local(e);
+    var now = info();
+    if (last && now.n === last.n) {
+      c.x += now.x - last.x; c.y += now.y - last.y;
+      if (now.n === 2 && last.d > 0) zoomTo(c.s * now.d / last.d, now.x, now.y); else show();
+    }
+    last = now;
+  };
+  stage.onpointerup = stage.onpointercancel = function(e){
+    delete pts[e.pointerId];
+    last = Object.keys(pts).length ? info() : null;
+  };
+  stage.onwheel = function(e){ e.preventDefault(); var p = local(e); zoomTo(c.s * Math.exp(-e.deltaY * 0.0015), p.x, p.y); };
+  rng.oninput = function(){ zoomTo(minS * Math.pow(maxS / minS, rng.value / 1000)); };
+  box.onclick = function(e){
+    var b = e.target.closest('[data-c]'); if (!b) return;
+    var a = b.dataset.c;
+    if (a === 'in') zoomTo(c.s * 1.25);
+    else if (a === 'out') zoomTo(c.s / 1.25);
+    else if (a === 'reset') reset();
+    else if (a === 'cancel') closeCrop();
+    else if (a === 'ok') {
+      var O = 480, k = O / F, cv = document.createElement('canvas'); cv.width = cv.height = O;
+      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, O, O); cx.imageSmoothingQuality = 'high';
+      cx.drawImage(src, c.x * k, c.y * k, w * c.s * k, h * c.s * k);
+      var url; try { url = cv.toDataURL('image/jpeg', 0.85); } catch(err){ alert('這張照片不能調整，請重新拍照／選照片'); return; }
+      closeCrop(); cb(url);
+    }
+  };
+}
+$('#crop').addEventListener('gesturestart', function(e){ e.preventDefault(); });
+function closeCrop(){
+  var box = $('#crop'); box.hidden = true; crop = null;
+  var cv = box.querySelector('.cstage canvas'); if (cv) cv.parentNode.removeChild(cv);
 }
 
 /* ── 事件 ── */
